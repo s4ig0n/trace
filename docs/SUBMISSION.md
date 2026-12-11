@@ -24,10 +24,10 @@ trace runs entirely in the browser, with no account, no analytics and no cloud d
 1. **Create a case** and import images, video, audio or PDFs.
 2. **Preserve originals.** Each file is stored unchanged on the device (IndexedDB), and a SHA-256 fingerprint is recorded so later changes can be detected.
 3. **Add context** such as the source, the date first seen, the account involved and private notes. This context is kept separate from the file itself.
-4. **Review metadata** (safe EXIF/XMP fields, with GPS disabled), with uncertainty clearly labeled.
+4. **Review authenticity signals.** trace reads safe EXIF/XMP fields (GPS disabled), flags inconsistencies such as editing software or impossible timestamps, and offers an on-device error level analysis view. Each is labeled as a prompt for review, never a verdict.
 5. **Build a timeline** of what happened, in your own words, linked to the evidence.
 6. **Redact** faces, names or addresses on image working copies, without ever touching the original.
-7. **Export** a PDF report and a ZIP package with a `manifest.json` of freshly calculated hashes. Private notes are excluded by default, so the user decides exactly what leaves the device.
+7. **Export** a PDF report with embedded image exhibits and a signable U.S. declaration template for authenticating electronic records, plus a ZIP package with a `manifest.json` of freshly calculated hashes. Private notes are excluded by default, so the user decides exactly what leaves the device.
 
 After the first visit it also works offline as an installable PWA. trace deliberately never claims to "verify truth". It records integrity, not intent or authenticity.
 

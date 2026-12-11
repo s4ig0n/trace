@@ -17,7 +17,7 @@ The production application does not load web fonts or runtime assets from third-
 
 ## Supported files
 
-Images, video, audio, and PDFs can be imported. Common browser-decodable images, audio, and video provide previews and dimensions or duration where the browser exposes them. Safe EXIF/XMP fields may be read from images. Full C2PA validation, deepfake detection, PDF redaction, video redaction, and audio redaction are not included.
+Images, video, audio, and PDFs can be imported. Common browser-decodable images, audio, and video provide previews and dimensions or duration where the browser exposes them. Safe EXIF/XMP fields may be read from images. Images also get automated metadata consistency checks (editing software, timestamp order, partial camera data) and an on-device error level analysis view. These are prompts for review, not verdicts. Full C2PA validation, deepfake detection, PDF redaction, video redaction, and audio redaction are not included.
 
 ## Local setup
 
@@ -43,7 +43,7 @@ npm run preview      # serve the production build locally
 
 ## Export behavior
 
-The PDF report contains the selected case summary, timeline, evidence captions, optional context, metadata, hashes, a limitations statement, and page numbers. The ZIP includes that PDF, selected originals or derived copies, `manifest.json`, and `README.txt`. Manifest hashes are freshly calculated from the files placed in the export. Private notes are excluded by default.
+The PDF report contains the selected case summary, timeline, embedded image exhibits (or their redacted copies), evidence captions, consistency-check flags, optional context, metadata, hashes, a limitations statement, U.S. preservation and reporting resources, a signable declaration template for authenticating electronic records (28 U.S.C. § 1746 / Federal Rule of Evidence 901), and page numbers. The ZIP includes that PDF, selected originals or derived copies, `manifest.json`, and `README.txt`. Manifest hashes are freshly calculated from the files placed in the export. Private notes are excluded by default.
 
 All exports are generated locally. Saving a browser download is the first point where trace creates a file outside IndexedDB.
 

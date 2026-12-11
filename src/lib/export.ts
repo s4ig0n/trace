@@ -2,6 +2,7 @@ import JSZip from 'jszip'
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage } from 'pdf-lib'
 import type { CaseRecord, DerivedFileRecord, EvidenceRecord, ExportManifest, ExportManifestFile, TimelineEntry } from '../types'
 import { sha256Blob } from './hash'
+import { metadataChecks } from './forensics'
 
 const safeName = (name: string) => name.replace(/[^a-zA-Z0-9._-]+/g, '_')
 
@@ -149,6 +150,8 @@ export async function generateReportPdf(caseRecord: CaseRecord, evidence: Eviden
       if (item.metadata.capturedAt) field('Capture time in metadata', formatDate(item.metadata.capturedAt))
       if (item.metadata.cameraMake || item.metadata.cameraModel) field('Device in metadata', [item.metadata.cameraMake, item.metadata.cameraModel].filter(Boolean).join(' '))
       if (item.metadata.software) field('Software in metadata', item.metadata.software)
+      const flagged = metadataChecks(item).filter(check => check.status === 'Inconsistent')
+      if (item.kind === 'image') draw(flagged.length ? `Consistency checks flagged for review: ${flagged.map(check => `${check.label} - ${check.detail}`).join(' ')}` : 'Consistency checks: no metadata inconsistencies flagged (this does not establish authenticity).', 9, regular, flagged.length ? pink : muted)
     }
     if (caseRecord.report.includeHashes) {
       field('SHA-256 of original', item.sha256 || 'Not calculated', mono, 8)
@@ -157,37 +160,51 @@ export async function generateReportPdf(caseRecord: CaseRecord, evidence: Eviden
     y -= 12
   }
 
+  ensure(110)
   heading('Limitations', 13)
-  draw('trace records integrity without judging whether content is true. A SHA-256 match shows that a file is byte-for-byte identical to the file imported; it does not show when, where or by whom the content was created. Metadata may be absent, altered or unsupported. No automated manipulation detection was performed. This report is not legal advice or a forensic determination.', 9, regular, muted)
+  draw('trace records integrity without judging whether content is true. A SHA-256 match shows that a file is byte-for-byte identical to the file imported; it does not show when, where or by whom the content was created. Metadata may be absent, altered or unsupported. Consistency checks are automated heuristics: a flag does not prove editing and a clean result does not prove authenticity. This report is not legal advice or a forensic determination.', 9, regular, muted)
 
-  if (y < 620) newPage(); else y -= 28
-  draw('Declaration regarding electronic records', 16, bold); y -= 2
-  draw('Template to help prepare the certificate many authorities require for electronic evidence, for example under Section 63 of the Bharatiya Sakshya Adhiniyam, 2023 in India (previously Section 65B of the Indian Evidence Act, 1872). Requirements differ by country and authority, and some require a prescribed form or an expert\'s certificate in addition. Confirm the format with the police, cyber cell or your lawyer before signing.', 9, regular, muted)
+  ensure(150)
+  heading('Preserving and reporting (United States)', 13)
+  const guidance = [
+    'Keep the original devices, accounts and files unchanged. Ask each platform to preserve the content and account records; law enforcement can send a formal preservation request (18 U.S.C. § 2703(f)).',
+    'Report threats, stalking and harassment to local police. Online threats, extortion and sextortion can also be reported to the FBI at tips.fbi.gov or ic3.gov.',
+    'Sexual images of anyone under 18: NCMEC CyberTipline (report.cybertip.org) and Take It Down (takeitdown.ncmec.org). Intimate images of adults shared without consent: StopNCII.org.',
+    'Support: National Domestic Violence Hotline 1-800-799-7233 (thehotline.org). 988 Suicide & Crisis Lifeline: call or text 988. In immediate danger, call 911.',
+  ]
+  for (const text of guidance) { draw(`-  ${text}`, 9, regular, muted); y -= 1 }
+
+  newPage()
+  draw('Declaration authenticating electronic records', 16, bold); y -= 2
+  draw('Template for U.S. use. It is written as testimony from a witness with knowledge (Federal Rule of Evidence 901(b)(1) and state equivalents), and the hash values help identify the exact files (compare Rule 902(14)). Federal courts and many states accept unsworn declarations under penalty of perjury (28 U.S.C. § 1746); some courts and agencies require a notarized affidavit instead. Records held by a platform, such as account ownership or message logs, usually need a separate records-custodian certification from that platform (Rule 902(11)). Check what is required with your attorney, a victim advocate or the prosecutor before signing.', 8, regular, muted)
   y -= 8
   const blank = '______________________________'
-  draw(`I, ${blank} (full name), residing at ${blank}${blank}, state as follows:`, 10); y -= 4
+  draw(`I, ${blank} (full name), declare as follows:`, 10); y -= 4
   const statements = [
-    'The electronic records listed below were received on, captured on or stored on the device(s) and account(s) described here, which were under my lawful control during the relevant period.',
-    'Throughout that period the device(s) operated properly, or any period in which they did not operate properly did not affect these records or their accuracy.',
-    'The files were imported into trace on the dates shown in this report, and SHA-256 hash values were calculated at import. The values below identify the exact files I am producing, and those files have not been altered since import.',
-    'The information in this report and declaration is true and correct to the best of my knowledge and belief.',
+    'I am over 18 years of age and competent to make this declaration. I have personal knowledge of the facts stated here.',
+    'I received or viewed the content shown in the exhibits listed below on the device(s) and account(s) described in this declaration, which I own or regularly use.',
+    'Each exhibit is a true and accurate copy of the content as it appeared to me on the date indicated. I captured each one myself, by screenshot, download or export, as noted below.',
+    'I have not altered the content of any exhibit. Where an exhibit is marked as a redacted copy, personal information has only been covered, and the unredacted original is preserved.',
+    'On the import dates shown, I saved each file in trace, which calculated a SHA-256 hash value for it. Any file with the same hash value is bit-for-bit identical to the file I saved.',
   ]
   statements.forEach((text, index) => { draw(`${index + 1}.  ${text}`, 10, regular, dark, 0); y -= 2 })
   y -= 6
   draw('Device and account details', 11, bold); y -= 2
-  for (const label of ['Device make and model', 'Serial number / IMEI', 'Accounts or apps where the content appeared']) { draw(`${label}: ${'_'.repeat(44)}`, 10); y -= 4 }
+  for (const label of ['Device make and model', 'Phone number or account names', 'Apps or websites where the content appeared']) { draw(`${label}: ${'_'.repeat(44)}`, 10); y -= 4 }
   y -= 4
-  draw('Records produced', 11, bold)
+  draw('Exhibits', 11, bold)
   for (const [index, item] of evidence.entries()) {
     const copy = chosenCopy(caseRecord, item, derived)
-    draw(`Exhibit ${index + 1}  ${item.filename}  (imported ${formatDate(item.importedAt)})`, 9)
+    ensure(52)
+    draw(`Exhibit ${index + 1}  ${item.filename}${copy ? ' (redacted copy)' : ''}  -  imported ${formatDate(item.importedAt)}`, 9)
     draw(`SHA-256 of original: ${item.sha256 || 'Not calculated'}`, 8, mono, muted, 12)
     if (copy) draw(`SHA-256 of redacted copy: ${copy.sha256}`, 8, mono, muted, 12)
+    draw(`How and when I captured it: ${'_'.repeat(52)}`, 9, regular, dark, 12); y -= 2
   }
-  y -= 18; ensure(70)
-  draw(`Place: ${blank}            Date: ${blank}`, 10); y -= 16
-  draw(`Signature: ${blank}            Name: ${blank}`, 10); y -= 14
-  draw('Keep the original device, accounts and files unchanged until the matter is resolved. In India, cybercrime can be reported at cybercrime.gov.in or by calling the National Cyber Crime Helpline 1930.', 8, regular, muted)
+  y -= 10; ensure(120)
+  draw(`I declare under penalty of perjury under the laws of the United States of America and the State of ______________ that the foregoing is true and correct.`, 10, bold); y -= 10
+  draw(`Executed on ${blank} (date) at ${blank} (city, state).`, 10); y -= 16
+  draw(`Signature: ${blank}            Printed name: ${blank}`, 10); y -= 14
 
   const pages = pdf.getPages()
   pages.forEach((p, index) => p.drawText(pdfSafe(`${caseRecord.title}  |  Generated locally by trace  |  Page ${index + 1} of ${pages.length}`), { x: MARGIN, y: 28, size: 8, font: regular, color: muted }))
