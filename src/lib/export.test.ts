@@ -48,3 +48,28 @@ describe('export manifest and selection', () => {
     expect(manifest.files[0].sha256).toBe(await sha256Blob(exported))
   })
 })
+
+describe("PDF report content", () => {
+  const png = Uint8Array.from(atob("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="), c => c.charCodeAt(0))
+  const pdfText = async (blob: Blob) => new TextDecoder("latin1").decode(new Uint8Array(await blob.arrayBuffer()))
+
+  it("embeds image evidence in the report", async () => {
+    const image = { ...evidence, originalBlob: new Blob([png], { type: "image/png" }) }
+    const text = await pdfText(await generateReportPdf(makeCase(), [image]))
+    expect(text).toContain("/Subtype /Image")
+  })
+
+  it("embeds the redacted working copy instead of the original when chosen", async () => {
+    const caseRecord = makeCase(); caseRecord.report.copyChoice.e1 = "working-copy"
+    const image = { ...evidence, originalBlob: new Blob(["not an image"], { type: "image/png" }) }
+    const working = { ...derived, blob: new Blob([png], { type: "image/png" }) }
+    const text = await pdfText(await generateReportPdf(caseRecord, [image], [working]))
+    expect(text).toContain("/Subtype /Image")
+  })
+
+  it("handles multi-line and non-Latin text without failing", async () => {
+    const caseRecord = makeCase(); caseRecord.description = "Line one\nLine two \u0928\u092e\u0938\u094d\u0924\u0947 \u{1F600}"
+    const pdf = await generateReportPdf(caseRecord, [evidence])
+    expect(pdf.size).toBeGreaterThan(1000)
+  })
+})
