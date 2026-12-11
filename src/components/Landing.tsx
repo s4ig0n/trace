@@ -24,7 +24,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
           <article role="listitem"><h3>Control</h3><p>Choose what belongs in a report copy and what stays private on the device.</p></article>
         </div>
       </section>
-      <section className="privacy-statement" id="privacy" aria-labelledby="privacy-title"><div className="landing-wrap privacy-inner"><Logo compact/><div><h2 id="privacy-title">Your evidence does not leave this device unless <em>you export it.</em></h2><p>No account. No analytics. No cloud database. Files are stored as original Blobs in your browser using IndexedDB. Clearing browser data also removes trace cases.</p></div></div></section>
+      <section className="privacy-statement" id="privacy" aria-labelledby="privacy-title"><div className="landing-wrap privacy-inner"><div><h2 id="privacy-title">Your evidence does not leave this device unless <em>you export it.</em></h2><p>No account. No analytics. No cloud database. Files are stored as original Blobs in your browser using IndexedDB. Clearing browser data also removes trace cases.</p></div></div></section>
       <section className="support landing-wrap"><h2>Evidence is one part of a response.</h2><p>trace is an organization tool, not an emergency service or a substitute for legal advice. If you are in immediate danger, contact an appropriate local emergency or crisis service. Location-specific resources can be added here in a future release.</p></section>
     </main>
     <footer><div className="landing-wrap footer-inner"><Logo/><p>A private, understandable evidence workspace for technology-facilitated abuse.</p><button className="text-button" onClick={onStart}>Open workspace</button></div></footer>
