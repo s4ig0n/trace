@@ -70,7 +70,7 @@ async function embedImage(pdf: PDFDocument, blob: Blob): Promise<PDFImage | unde
 
 /** The copy chosen for export: the redacted working copy when selected and available, otherwise the original. */
 export function chosenCopy(caseRecord: CaseRecord, item: EvidenceRecord, derived: DerivedFileRecord[]): DerivedFileRecord | undefined {
-  const working = derived.find(file => file.evidenceId === item.id)
+  const working = derived.filter(file => file.evidenceId === item.id).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
   return (caseRecord.report.copyChoice[item.id] ?? 'original') === 'working-copy' ? working : undefined
 }
 
