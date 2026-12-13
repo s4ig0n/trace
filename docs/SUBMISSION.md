@@ -1,10 +1,10 @@
-# trace: Devpost submission draft
+# trace: Devpost submission
 
 **Track:** Safety & Accessibility
 
 **Tagline:** A private, local-first evidence workspace for people documenting online harassment and technology-facilitated abuse.
 
-**Live demo:** <VERCEL URL>
+**Live demo:** https://trace-henna-beta.vercel.app/
 **Source code:** https://github.com/s4ig0n/trace
 
 ---
@@ -43,10 +43,7 @@ After the first visit it also works offline as an installable PWA. trace deliber
 - Vitest, Testing Library and fake-indexeddb for automated tests
 - Deployed on Vercel
 
-**Acknowledgement:** All open-source libraries are listed above and in the repository README.
-
-<!-- Add the outside-tools acknowledgement required by Devpost when pasting this into the submission form. -->
-
+**Acknowledgement:** trace was built with the assistance of Claude Code and Codex, under human direction. Open-source libraries are listed above and in the repository README.
 
 ## What challenges did you face?
 
@@ -55,7 +52,7 @@ After the first visit it also works offline as an installable PWA. trace deliber
 - **Hashing large files.** Web Crypto has no streaming SHA-256, so we read files in chunks to keep the UI responsive, and documented the memory limits for very large videos.
 - **Being honest about limits.** We had to word the interface carefully so it never implies that a hash or metadata proves who created something, or that it is true.
 
-<!-- Add a personal challenge here: something you got stuck on, learned, or changed your mind about. -->
+- **Catching a redaction leak.** While preparing the demo we found that the report could fall back to the unredacted image after moving between steps. We fixed it so redacted copies are loaded for every exhibit and the newest one is used.
 
 ## What would you improve or add in the future?
 

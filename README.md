@@ -4,6 +4,15 @@ trace is a privacy-first evidence workspace for preserving original files, recor
 
 It is an evidence preservation and organization tool. It is not a truth machine, legal authority, emergency service, or substitute for legal advice.
 
+**Live demo:** https://trace-henna-beta.vercel.app/
+
+| | |
+|---|---|
+| ![Landing page](docs/screenshots/01-landing.png) | ![Authenticity signals](docs/screenshots/04-signals.png) |
+| ![Redaction editor](docs/screenshots/07-redaction.png) | ![Report builder](docs/screenshots/10-report.png) |
+
+Screenshots use fictional sample data.
+
 ## Privacy model
 
 - No account, analytics, ads, remote database, or evidence upload.
@@ -83,7 +92,7 @@ Vite, TypeScript, Vitest, Testing Library, jsdom, and fake-indexeddb are develop
 
 ## AI assistance acknowledgement
 
-The initial MVP implementation was produced with AI-assisted development under human direction. Product claims, privacy boundaries, generated code, and dependency choices should receive human review before sensitive real-world use.
+trace was built with the assistance of Claude Code and Codex, under human direction. Product claims, privacy boundaries, generated code, and dependency choices should receive human review before sensitive real-world use.
 
 ## Future improvements
 
