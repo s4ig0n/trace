@@ -92,7 +92,7 @@ Vite, TypeScript, Vitest, Testing Library, jsdom, and fake-indexeddb are develop
 
 ## AI assistance acknowledgement
 
-trace was built with the assistance of Claude Code and Codex, under human direction. Product claims, privacy boundaries, generated code, and dependency choices should receive human review before sensitive real-world use.
+trace was built with the assistance of Claude Code and Codex, under human direction.
 
 ## Future improvements
 
